@@ -6,6 +6,8 @@ import { TableRow } from 'src/app/shared/models/table/table-row.model';
 import { PaginatedDataSource } from 'src/app/shared/types/data-source/paginated-data-source';
 import { Company } from '../../../models/general-infos/company.model';
 import { CompaniesService } from '../../services/companies.service';
+import { PaginationEndPointToken } from 'src/app/shared/components/table/pagination-end-point-token';
+import { PageRequest } from 'src/app/shared/models/page-request.model';
 
 const initialSort: Sort<Company> = { active: 'code', direction: 'desc' };
 @Component({
@@ -15,13 +17,22 @@ const initialSort: Sort<Company> = { active: 'code', direction: 'desc' };
   providers: [
     {
       provide: PaginatedDataSource,
-      useFactory: (companiesService: CompaniesService) =>
-        new PaginatedDataSource<Company>(
-          (request, query) => companiesService.getCompanies(request, query),
-          initialSort
-        ),
-      deps: [CompaniesService]
+      useFactory:
+        (companiesService: CompaniesService) =>
+          new PaginatedDataSource<Company>(
+            (request, query) => companiesService.getCompanies(request, query),
+            initialSort
+          ),
+      deps: [CompaniesService],
     },
+    // {
+    //   provide: PaginationEndPointToken,
+    //   useFactory:
+    //     <T>(companiesService: CompaniesService) =>
+    //     (request: PageRequest<Company>, query: Partial<Company> | undefined) =>
+    //       companiesService.getCompanies(request, query),
+    //   deps: [CompaniesService],
+    // },
   ],
 })
 export class CompaniesComponent implements OnInit {
@@ -48,7 +59,7 @@ export class CompaniesComponent implements OnInit {
 
   @Output() company: EventEmitter<Company> = new EventEmitter();
   constructor(
-    @Self() private dataSource: PaginatedDataSource<Company>,
+    //  @Self() private dataSource: PaginatedDataSource<Company>,
     private formBuilder: FormBuilder
   ) {
     this.companiesTableQueryForm = this.initiateFormBuilder();
@@ -61,7 +72,7 @@ export class CompaniesComponent implements OnInit {
 
   public onSubmit(): void {
     if (this.companiesTableQueryForm.valid) {
-      this.dataSource.filterBy(this.companiesTableQueryForm.value);
+      //  this.dataSource.filterBy(this.companiesTableQueryForm.value);
     }
   }
 

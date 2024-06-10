@@ -173,7 +173,7 @@ export class CompaniesService {
   }
 
   private sortCompanies(
-    sort: MatSortInterface | Sort<Company> | undefined,
+    sort: MatSortInterface | Sort<Company> | undefined | null,
     companies: Company[]
   ) {
     if (!this.isSort(sort)) {
@@ -181,8 +181,8 @@ export class CompaniesService {
     }
 
     return [...companies].sort((company1, company2) => {
-      const company1ActiveSort = company1[sort.active as keyof Company];
-      const company2ActiveSort = company2[sort.active as keyof Company];
+      const company1ActiveSort = company1[sort?.active as keyof Company??'code'];
+      const company2ActiveSort = company2[sort?.active as keyof Company??'code'];
       let result;
       if (typeof company1ActiveSort === "string") {
         result = company1ActiveSort
@@ -191,7 +191,7 @@ export class CompaniesService {
       } else {
         result = (company1ActiveSort as any) - (company2ActiveSort as any);
       }
-      const factor = sort.direction === "asc" ? 1 : -1;
+      const factor = sort?.direction??'asc' === "asc" ? 1 : -1;
       return result * factor;
     });
   }
@@ -213,7 +213,7 @@ export class CompaniesService {
   }
 
   private isSort(
-    sort: MatSortInterface | Sort<Company> | undefined
+    sort: MatSortInterface | Sort<Company> | undefined | null
   ): sort is MatSortInterface | Sort<Company> {
     return sort !== undefined;
   }

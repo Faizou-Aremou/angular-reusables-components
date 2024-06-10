@@ -4,6 +4,7 @@ import { TableColumn } from "src/app/shared/models/table/table-column.model";
 import { PaginatedDataSource } from "src/app/shared/types/data-source/paginated-data-source";
 import { Role } from "../../../models/general-infos/role.model";
 import { RolesService } from "../../services/roles.service";
+import { Observable, of } from 'rxjs';
 
 const initialSort: Sort<Role> = { active: "code", direction: "desc" };
 
@@ -11,17 +12,6 @@ const initialSort: Sort<Role> = { active: "code", direction: "desc" };
   selector: "app-roles",
   templateUrl: "./roles.component.html",
   styleUrls: ["./roles.component.scss"],
-  providers: [
-    {
-      provide: PaginatedDataSource,
-      useFactory: (roles: RolesService) =>
-        new PaginatedDataSource<Role>(
-          (request, query) => roles.getRoles(request, query),
-          initialSort
-        ),
-      deps: [RolesService]
-    },
-  ],
 })
 export class RolesComponent implements OnInit {
   @Output() onEdit = new EventEmitter<Role>();
@@ -47,11 +37,10 @@ export class RolesComponent implements OnInit {
   ];
   public initialSort: Sort<Role> = { active: "code", direction: "desc" };
 
-  public dataSource = new PaginatedDataSource<Role>(
-    (request, query) => this.roleListService.getRoles(request, query),
-    this.initialSort,
-  );
-  constructor(private roleListService: RolesService) { }
+  data:Observable<Role[]> = of([]);
+  constructor(private roleListService: RolesService) { 
+    this.data = this.roleListService.getRoles();
+  }
 
   ngOnInit() { }
   public edit(role: Role) {

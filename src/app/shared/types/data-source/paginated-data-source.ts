@@ -1,27 +1,28 @@
-import { CollectionViewer, DataSource } from "@angular/cdk/collections";
+import { CollectionViewer, DataSource } from '@angular/cdk/collections';
 import {
   BehaviorSubject,
   combineLatest,
   map,
   merge,
   Observable,
+  of,
   startWith,
   Subject,
   Subscription,
   switchMap,
-  tap
-} from "rxjs";
-import { PaginationEndpoint } from "../../models/pagination-end-point.model";
-import { MatSort, Sort as MatSortInterface } from "@angular/material/sort";
-import { MatPaginator, PageEvent } from "@angular/material/paginator";
-import { Page } from "../../models/page.model";
-import { Sort } from "../../models/generic-sort.model";
-import { Pagination } from "../../models/pagination.model";
+  tap,
+} from 'rxjs';
+import { PaginationEndpoint } from '../../models/pagination-end-point.model';
+import { MatSort, Sort as MatSortInterface } from '@angular/material/sort';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { Page } from '../../models/page.model';
+import { Sort } from '../../models/generic-sort.model';
+import { Pagination } from '../../models/pagination.model';
 
 export class PaginatedDataSource<T> extends DataSource<T> {
   private _pageIndex = new Subject<number>();
-  private _sort: BehaviorSubject<Sort<T> | MatSortInterface | undefined>;
-  
+  private _sort: BehaviorSubject<Sort<T> | MatSortInterface | undefined | null>;
+
   private _matSort: MatSort | null = null;
   private _matPaginator: MatPaginator | null = null;
   private _matPaginatorSubscription = Subscription.EMPTY;
@@ -63,7 +64,7 @@ export class PaginatedDataSource<T> extends DataSource<T> {
         .subscribe((pageEvent) => {
           if (pageEvent) {
             this._pageIndex.next(pageEvent.pageIndex);
-          } else if(this.pagination) {
+          } else if (this.pagination) {
             this._updateMatPaginator(this.pagination);
           }
         });
@@ -90,33 +91,44 @@ export class PaginatedDataSource<T> extends DataSource<T> {
   }
 
   constructor(
-    endPoint: PaginationEndpoint<T>,
-    initialSort: Sort<T> | undefined = undefined,
+    endPoint: PaginationEndpoint<T> | Observable<T[]>,
+    initialSort: Sort<T> | undefined | null = undefined,
     initialQuery: Partial<T> | undefined = undefined,
     pageSize = 10
   ) {
     super();
-    this._sort = new BehaviorSubject<Sort<T> | MatSortInterface | undefined>(initialSort);
+    this._sort = new BehaviorSubject<
+      Sort<T> | MatSortInterface | undefined | null
+    >(initialSort);
     this._filter = new BehaviorSubject<Partial<T> | undefined>(initialQuery);
-    combineLatest([this._sort, this._filter]).pipe(
-      switchMap(([sort, query]) =>
-        this._pageIndex.pipe(
-          startWith(0),
-          switchMap((pageIndex) =>
-            endPoint(
-              {
-                pageIndex,
-                sort,
-                pageSize,
-              },
-              query
+    combineLatest([this._sort, this._filter])
+      .pipe(
+        switchMap(([sort, query]) =>
+          this._pageIndex.pipe(
+            startWith(0),
+            switchMap((pageIndex) =>
+              typeof endPoint === 'function'
+                ? endPoint(
+                    {
+                      pageIndex,
+                      sort,
+                      pageSize,
+                    },
+                    query
+                  )
+                : endPoint.pipe(map((data)=> ({
+                  data,
+                  pageIndex: pageIndex,
+                  pageSize: data.length,
+                  length: data.length,
+                }) ))
             )
           )
-        )
-      ),
-      tap((page)=> this._pageRequest.next(page))
-    ).subscribe();
-    
+        ),
+        tap((page) => this._pageRequest.next(page))
+      )
+      .subscribe();
+
     this._renderData$ = this._page$.pipe(
       map((page) => {
         this._updateMatPaginator(this._paginationFor(page));
@@ -132,7 +144,7 @@ export class PaginatedDataSource<T> extends DataSource<T> {
 
     this.pagination$.subscribe((pagination) => {
       this.pagination = pagination;
-    })
+    });
   }
 
   sortBy(sort: Partial<Sort<T>>): void {
