@@ -5,11 +5,11 @@ import {
   map,
   merge,
   Observable,
-  share,
   startWith,
   Subject,
   Subscription,
-  switchMap
+  switchMap,
+  tap
 } from "rxjs";
 import { PaginationEndpoint } from "../../models/pagination-end-point.model";
 import { MatSort, Sort as MatSortInterface } from "@angular/material/sort";
@@ -21,14 +21,15 @@ import { Pagination } from "../../models/pagination.model";
 export class PaginatedDataSource<T> extends DataSource<T> {
   private _pageIndex = new Subject<number>();
   private _sort: BehaviorSubject<Sort<T> | MatSortInterface | undefined>;
-  private _page$: Observable<Page<T>>;
+  
   private _matSort: MatSort | null = null;
   private _matPaginator: MatPaginator | null = null;
   private _matPaginatorSubscription = Subscription.EMPTY;
   private _matSortSubscription = Subscription.EMPTY;
   /** Stream that emits when filter query is set on the data source */
   private readonly _filter: BehaviorSubject<Partial<T> | undefined>;
-
+  private _pageRequest = new Subject<Page<T>>();
+  private _page$ = this._pageRequest.asObservable();
   /** Stream that contain displayed page data */
   private _renderData$: Observable<T[]>;
   pagination?: Pagination;
@@ -97,7 +98,7 @@ export class PaginatedDataSource<T> extends DataSource<T> {
     super();
     this._sort = new BehaviorSubject<Sort<T> | MatSortInterface | undefined>(initialSort);
     this._filter = new BehaviorSubject<Partial<T> | undefined>(initialQuery);
-    this._page$ = combineLatest([this._sort, this._filter]).pipe(
+    combineLatest([this._sort, this._filter]).pipe(
       switchMap(([sort, query]) =>
         this._pageIndex.pipe(
           startWith(0),
@@ -113,9 +114,9 @@ export class PaginatedDataSource<T> extends DataSource<T> {
           )
         )
       ),
-      share()
-    );
-
+      tap((page)=> this._pageRequest.next(page))
+    ).subscribe();
+    
     this._renderData$ = this._page$.pipe(
       map((page) => {
         this._updateMatPaginator(this._paginationFor(page));
