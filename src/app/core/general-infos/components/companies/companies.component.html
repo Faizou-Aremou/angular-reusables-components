@@ -38,11 +38,8 @@
 
   <!-- TODO: use ngFor for display Input, create reusable component for search in table -->
 </form>
-<app-accordion-table
+<app-table
   class="companies-table__table"
-  [data]="(dataSource.data | async) ?? undefined"
-  (matSort)="setMatSort($event)"
-  (matPaginator)="setMatPaginator($event)"
   [tableColumns]="tableColumns"
 >
   <ng-template [overrideTableColumnHeader]="'name'" let-column>
@@ -60,4 +57,4 @@
       <span> details </span>
     </button>
   </ng-template>
-</app-accordion-table>
+</app-table>

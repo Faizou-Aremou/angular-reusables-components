@@ -1,61 +1,60 @@
-import { Component, EventEmitter, Input, OnInit, Output } from "@angular/core";
-import { FormBuilder, FormGroup } from "@angular/forms";
-import { Sort } from "src/app/shared/models/generic-sort.model";
-import { TableColumn } from "src/app/shared/models/table/table-column.model";
-import { TableRow } from "src/app/shared/models/table/table-row.model";
-import { PaginatedDataSource } from "src/app/shared/types/data-source/paginated-data-source";
-import { Company } from "../../../models/general-infos/company.model";
-import { CompaniesService } from "../../services/companies.service";
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
+import { Component, EventEmitter, OnInit, Output, Self } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { Sort } from 'src/app/shared/models/generic-sort.model';
+import { TableColumn } from 'src/app/shared/models/table/table-column.model';
+import { TableRow } from 'src/app/shared/models/table/table-row.model';
+import { PaginatedDataSource } from 'src/app/shared/types/data-source/paginated-data-source';
+import { Company } from '../../../models/general-infos/company.model';
+import { CompaniesService } from '../../services/companies.service';
 
+const initialSort: Sort<Company> = { active: 'code', direction: 'desc' };
 @Component({
-  selector: "app-companies",
-  templateUrl: "./companies.component.html",
-  styleUrls: ["./companies.component.scss"],
+  selector: 'app-companies',
+  templateUrl: './companies.component.html',
+  styleUrls: ['./companies.component.scss'],
+  providers: [
+    {
+      provide: PaginatedDataSource,
+      useFactory: (companiesService: CompaniesService) =>
+        new PaginatedDataSource<Company>(
+          (request, query) => companiesService.getCompanies(request, query),
+          initialSort
+        ),
+      deps: [CompaniesService]
+    },
+  ],
 })
 export class CompaniesComponent implements OnInit {
   public companiesTableQueryForm: FormGroup;
   public tableColumns: TableColumn[] = [
     {
-      columnDef: "code",
-      header: "Id",
+      columnDef: 'code',
+      header: 'Id',
     },
     {
-      columnDef: "name",
-      header: "Designation",
+      columnDef: 'name',
+      header: 'Designation',
       options: {
-        rich: 4
-      }
+        rich: 4,
+      },
     },
     {
-      columnDef: "actionsButton",
-      header: "",
+      columnDef: 'actionsButton',
+      header: '',
     },
   ];
 
   public tableRows: TableRow[] = [];
-  public initialSort: Sort<Company> = { active: "code", direction: "desc" };
 
-  public dataSource = new PaginatedDataSource<Company>(
-    (request, query) => this.companiesService.getCompanies(request, query),
-    this.initialSort
-  );
   @Output() company: EventEmitter<Company> = new EventEmitter();
   constructor(
-    private companiesService: CompaniesService,
+    @Self() private dataSource: PaginatedDataSource<Company>,
     private formBuilder: FormBuilder
   ) {
     this.companiesTableQueryForm = this.initiateFormBuilder();
   }
 
-  ngOnInit() { }
-  setMatPaginator(matPaginator: MatPaginator) {
-    this.dataSource.matPaginator = matPaginator;
-  }
-  setMatSort(matSort: MatSort) {
-    this.dataSource.matSort = matSort;
-  };
+  ngOnInit() {}
   public onEditElement(company: Company): void {
     this.company.emit(company);
   }
@@ -68,8 +67,8 @@ export class CompaniesComponent implements OnInit {
 
   private initiateFormBuilder(): FormGroup {
     return this.formBuilder.group({
-      code: [""],
-      name: [""],
+      code: [''],
+      name: [''],
     });
   }
 }

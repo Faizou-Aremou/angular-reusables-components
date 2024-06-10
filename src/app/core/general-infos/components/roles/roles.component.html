@@ -1,4 +1,4 @@
-<app-table [data]="(dataSource.data | async)?? undefined" [tableColumns]="tableColumns">
+<app-table [tableColumns]="tableColumns">
   <ng-template [overrideTableColumn]="'actionsButton'" let-element>
     <button
       mat-flat-button

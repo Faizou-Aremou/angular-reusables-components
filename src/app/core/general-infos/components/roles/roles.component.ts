@@ -5,10 +5,23 @@ import { PaginatedDataSource } from "src/app/shared/types/data-source/paginated-
 import { Role } from "../../../models/general-infos/role.model";
 import { RolesService } from "../../services/roles.service";
 
+const initialSort: Sort<Role> = { active: "code", direction: "desc" };
+
 @Component({
   selector: "app-roles",
   templateUrl: "./roles.component.html",
   styleUrls: ["./roles.component.scss"],
+  providers: [
+    {
+      provide: PaginatedDataSource,
+      useFactory: (roles: RolesService) =>
+        new PaginatedDataSource<Role>(
+          (request, query) => roles.getRoles(request, query),
+          initialSort
+        ),
+      deps: [RolesService]
+    },
+  ],
 })
 export class RolesComponent implements OnInit {
   @Output() onEdit = new EventEmitter<Role>();

@@ -1,7 +1,8 @@
-<section class="table-content" *ngIf="data">
+<section class="table-content">
     <!-- TODO handler when dada is empty in coherent way with matTableDataSource -->
     <div class="table-content__table-container">
-      <table mat-table matSort class="mat-elevation-z8" [dataSource]="data">
+      {{dataSource.data | json}}
+      <table mat-table matSort class="mat-elevation-z8" [dataSource]="dataSource">
         <ng-container
           *ngFor="let column of tableColumns"
           [matColumnDef]="column.columnDef"

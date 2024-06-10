@@ -9,8 +9,7 @@ import {
   startWith,
   Subject,
   Subscription,
-  switchMap,
-  withLatestFrom,
+  switchMap
 } from "rxjs";
 import { PaginationEndpoint } from "../../models/pagination-end-point.model";
 import { MatSort, Sort as MatSortInterface } from "@angular/material/sort";
